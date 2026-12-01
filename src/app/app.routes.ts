@@ -19,12 +19,21 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/admin.page').then(m => m.AdminPage),
     canActivate: [authGuard, adminGuard],
     children: [
-      { path: '', redirectTo: 'plugins', pathMatch: 'full' },
+      { path: '', redirectTo: 'users', pathMatch: 'full' },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/admin/users/users.page').then(m => m.UsersPage),
+      },
       {
         path: 'plugins',
         loadComponent: () => import('./features/admin/plugins/plugins.page').then(m => m.PluginsPage),
       },
     ],
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./features/profile/profile.page').then(m => m.ProfilePage),
+    canActivate: [authGuard],
   },
   {
     path: 'login',

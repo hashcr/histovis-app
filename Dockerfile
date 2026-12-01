@@ -7,7 +7,7 @@ RUN npm install
 
 COPY . .
 ARG BUILD_CONFIG=production
-RUN npx ng build --configuration ${BUILD_CONFIG}
+RUN npx ng build --configuration ${BUILD_CONFIG} --output-hashing=all
 
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf

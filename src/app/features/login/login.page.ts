@@ -49,13 +49,14 @@ export class LoginPage {
     this.error.set('');
 
     this.loginService.login(payload).subscribe({
-      next: () => {
+      next: (res) => {
         this.loading.set(false);
-        this.router.navigateByUrl('/home', { replaceUrl: true });
+        const destination = res.user.mustChangePassword ? '/profile' : '/home';
+        this.router.navigateByUrl(destination, { replaceUrl: true });
       },
       error: (err) => {
         console.error('Login error:', err);
-        this.error.set('Login failed');
+        this.error.set(err?.error?.message || err?.error?.error || 'Login failed');
         this.loading.set(false);
       }
     });

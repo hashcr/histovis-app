@@ -1,0 +1,351 @@
+.users-container {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.controls-card {
+  margin: 0 0 16px;
+}
+
+.controls-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.segment-wrapper {
+  min-width: 220px;
+  flex: 0 0 auto;
+
+  @media (max-width: 600px) {
+    width: 100%;
+  }
+}
+
+.search-wrapper {
+  flex: 1 1 260px;
+}
+
+.users-searchbar {
+  padding: 0;
+  --box-shadow: none;
+  --background: var(--ion-color-light);
+  --border-radius: 10px;
+}
+
+.list-card {
+  margin: 0;
+}
+
+.list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ion-border-color, var(--ion-color-light-shade));
+  font-size: 0.85rem;
+  color: var(--ion-color-medium-shade);
+}
+
+.page-size-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  ion-select {
+    min-height: 30px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+}
+
+.state-box {
+  padding: 40px 16px;
+  color: var(--ion-color-medium);
+
+  .empty-icon {
+    font-size: 2.75rem;
+    margin-bottom: 8px;
+  }
+
+  .empty-title {
+    margin: 0 0 4px;
+    font-weight: 500;
+  }
+}
+
+.user-row-icon {
+  font-size: 2rem;
+}
+
+.user-name {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.you-pill {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ion-color-primary);
+}
+
+.user-email {
+  font-size: 0.84rem;
+}
+
+.row-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 45%;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 1px solid var(--ion-border-color, var(--ion-color-light-shade));
+}
+
+.page-indicator {
+  font-size: 0.85rem;
+  color: var(--ion-color-medium-shade);
+}
+
+// ── Modal Shared Styles ─────────────────────────────────────────────────────
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.field-note {
+  display: block;
+  margin: 4px 4px 0;
+  font-size: 0.78rem;
+}
+
+.toggle-group {
+  border: 1px solid var(--ion-border-color, var(--ion-color-light-shade));
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: normal;
+
+  small {
+    color: var(--ion-color-medium);
+    font-size: 0.78rem;
+  }
+}
+
+.default-pwd-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--ion-color-light);
+  border: 1px solid var(--ion-color-light-shade);
+
+  .pwd-box-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--ion-color-medium-shade);
+    }
+  }
+
+  .pwd-code {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--ion-background-color, #fff);
+    font-family: monospace;
+    font-size: 0.92rem;
+    font-weight: 600;
+    word-break: break-all;
+  }
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+// ── Password Reset Section in Edit Modal ────────────────────────────────────
+
+.reset-section {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--ion-color-warning-rgb), 0.45);
+  background: rgba(var(--ion-color-warning-rgb), 0.06);
+
+  .reset-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+
+    h4 {
+      margin: 0 0 4px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--ion-color-medium-shade);
+      line-height: 1.4;
+    }
+  }
+}
+
+.reset-success-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(var(--ion-color-success-rgb), 0.1);
+  border: 1px solid rgba(var(--ion-color-success-rgb), 0.35);
+  font-size: 0.85rem;
+
+  .reset-success-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    ion-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.confirm-reset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+
+  .confirm-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+// ── Batch CSV Upload Modal ──────────────────────────────────────────────────
+
+.batch-instructions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--ion-color-light);
+  font-size: 0.83rem;
+
+  p {
+    margin: 6px 0 0;
+    color: var(--ion-color-medium-shade);
+    line-height: 1.4;
+  }
+}
+
+.csv-drop-card {
+  cursor: pointer;
+  border: 2px dashed var(--ion-color-primary-tint);
+  border-radius: 14px;
+  box-shadow: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &.drag-over {
+    border-color: var(--ion-color-primary);
+    background: rgba(var(--ion-color-primary-rgb), 0.06);
+  }
+}
+
+.csv-drop-body {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.csv-drop-icon {
+  font-size: 2.6rem;
+  margin-bottom: 6px;
+}
+
+.csv-drop-title {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.csv-file-item {
+  width: 100%;
+  --background: transparent;
+}
+
+.batch-summary-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.batch-results-list {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--ion-border-color, var(--ion-color-light-shade));
+  border-radius: 8px;
+}

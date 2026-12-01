@@ -5,11 +5,16 @@ import { AuthService } from './auth.service';
 export const authGuard: CanActivateFn = (route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  
-  if (auth.isLoggedIn()) {
-    return true;
+
+  if (!auth.isLoggedIn()) {
+    router.navigateByUrl('/logout', { replaceUrl: true });
+    return false;
   }
 
-  router.navigateByUrl('/logout', { replaceUrl: true });
-  return false;
+  if (auth.user()?.mustChangePassword && !state.url.startsWith('/profile')) {
+    router.navigateByUrl('/profile', { replaceUrl: true });
+    return false;
+  }
+
+  return true;
 };

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { extensionPuzzleOutline } from 'ionicons/icons';
+import { extensionPuzzleOutline, peopleOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-admin',
@@ -12,6 +12,6 @@ import { extensionPuzzleOutline } from 'ionicons/icons';
 })
 export class AdminPage {
   constructor() {
-    addIcons({ extensionPuzzleOutline });
+    addIcons({ extensionPuzzleOutline, peopleOutline });
   }
 }

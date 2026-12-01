@@ -1,0 +1,609 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Users</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="loadUsers()" [disabled]="isLoading()" title="Refresh users">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="users-container">
+
+    <!-- ── Top Header & Actions ────────────────────────────────────────────── -->
+    <div class="top-bar">
+      <div class="intro-block">
+        <ion-text color="medium">
+          <p class="page-subtitle">
+            Manage HistoVis accounts, roles, active status, and temporary default passwords.
+          </p>
+        </ion-text>
+      </div>
+
+      <div class="action-buttons">
+        <ion-button color="secondary" fill="outline" shape="round" size="small" (click)="openBatchModal()">
+          <ion-icon name="cloud-upload-outline" slot="start"></ion-icon>
+          Load Batch (CSV)
+        </ion-button>
+
+        <ion-button color="primary" shape="round" size="small" (click)="openAddModal()">
+          <ion-icon name="person-add-outline" slot="start"></ion-icon>
+          Add User
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- ── Filter & Full-Text Search Card ──────────────────────────────────── -->
+    <ion-card class="controls-card">
+      <ion-card-content class="controls-content">
+        <div class="segment-wrapper">
+          <ion-segment [value]="activeFilter()" (ionChange)="onFilterChange($event)">
+            <ion-segment-button value="active">
+              <ion-label>Active</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="inactive">
+              <ion-label>Inactive</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+        </div>
+
+        <div class="search-wrapper">
+          <ion-searchbar
+            class="users-searchbar"
+            placeholder="Search by name or email..."
+            [debounce]="300"
+            [value]="searchQuery()"
+            (ionInput)="onSearchInput($event)"
+            (ionClear)="onSearchClear()">
+          </ion-searchbar>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- ── Paginated Users List Card ───────────────────────────────────────── -->
+    <ion-card class="list-card">
+      <div class="list-header">
+        <span class="count-summary">
+          @if (totalElements() > 0) {
+            Showing <b>{{ rangeStart() }}–{{ rangeEnd() }}</b> of <b>{{ totalElements() }}</b>
+            {{ activeFilter() }} user{{ totalElements() === 1 ? '' : 's' }}
+          } @else {
+            0 {{ activeFilter() }} users
+          }
+        </span>
+
+        <div class="page-size-box">
+          <span class="size-label">Rows:</span>
+          <ion-select
+            interface="popover"
+            [value]="pageSize()"
+            (ionChange)="onPageSizeChange($event)"
+            aria-label="Users per page">
+            <ion-select-option [value]="10">10</ion-select-option>
+            <ion-select-option [value]="20">20</ion-select-option>
+            <ion-select-option [value]="50">50</ion-select-option>
+          </ion-select>
+        </div>
+      </div>
+
+      <ion-card-content class="ion-no-padding">
+        @if (isLoading() && users().length === 0) {
+          <div class="state-box ion-text-center">
+            <ion-spinner name="dots"></ion-spinner>
+            <p>Loading users...</p>
+          </div>
+        } @else if (users().length === 0) {
+          <div class="state-box ion-text-center">
+            <ion-icon name="people-outline" class="empty-icon" color="medium"></ion-icon>
+            <p class="empty-title">No {{ activeFilter() }} users found</p>
+            @if (searchQuery()) {
+              <ion-text color="medium">
+                <small>Try clearing or adjusting your search query.</small>
+              </ion-text>
+            }
+          </div>
+        } @else {
+          <ion-list lines="full" class="users-list">
+            @for (u of users(); track u.id) {
+              <ion-item button detail="true" (click)="openEditModal(u)" class="user-row">
+                <ion-icon
+                  slot="start"
+                  name="person-circle-outline"
+                  class="user-row-icon"
+                  [color]="!u.isActive ? 'medium' : u.isAdmin ? 'primary' : 'secondary'">
+                </ion-icon>
+
+                <ion-label class="ion-text-wrap">
+                  <h2 class="user-name">
+                    {{ u.firstName }} {{ u.lastName }}
+                    @if (u.username.toLowerCase() === currentUsername()) {
+                      <span class="you-pill">(You)</span>
+                    }
+                  </h2>
+                  <p class="user-email">{{ u.username }}</p>
+                </ion-label>
+
+                <div slot="end" class="row-badges">
+                  @if (u.isAdmin) {
+                    <ion-badge color="primary">Admin</ion-badge>
+                  }
+                  @if (u.mustChangePassword) {
+                    <ion-badge color="warning">Default Pwd</ion-badge>
+                  }
+                  <ion-badge [color]="u.isActive ? 'success' : 'medium'">
+                    {{ u.isActive ? 'Active' : 'Inactive' }}
+                  </ion-badge>
+                </div>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      </ion-card-content>
+
+      @if (totalElements() > 0) {
+        <div class="pagination-bar">
+          <ion-button
+            fill="outline"
+            size="small"
+            [disabled]="page() === 0 || isLoading()"
+            (click)="prevPage()">
+            <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+            Prev
+          </ion-button>
+
+          <span class="page-indicator">
+            Page <b>{{ page() + 1 }}</b> of <b>{{ totalPages() || 1 }}</b>
+          </span>
+
+          <ion-button
+            fill="outline"
+            size="small"
+            [disabled]="page() + 1 >= totalPages() || isLoading()"
+            (click)="nextPage()">
+            Next
+            <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+          </ion-button>
+        </div>
+      }
+    </ion-card>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- MODAL 1: ADD NEW USER                                                  -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <ion-modal [isOpen]="isAddModalOpen()" (didDismiss)="closeAddModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Add New User</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeAddModal()">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <form [formGroup]="addForm" (ngSubmit)="onSubmitAdd()" class="modal-form">
+          <ion-input
+            type="email"
+            formControlName="username"
+            label="Email (Username)"
+            labelPlacement="stacked"
+            placeholder="researcher@ucr.ac.cr"
+            fill="outline">
+          </ion-input>
+          @if (addForm.controls.username.touched && addForm.controls.username.invalid) {
+            <ion-note color="danger" class="field-note">Please enter a valid email address</ion-note>
+          }
+
+          <ion-input
+            type="text"
+            formControlName="firstName"
+            label="First Name"
+            labelPlacement="stacked"
+            placeholder="First name"
+            fill="outline"
+            class="ion-margin-top">
+          </ion-input>
+          @if (addForm.controls.firstName.touched && addForm.controls.firstName.invalid) {
+            <ion-note color="danger" class="field-note">First name is required</ion-note>
+          }
+
+          <ion-input
+            type="text"
+            formControlName="lastName"
+            label="Last Name"
+            labelPlacement="stacked"
+            placeholder="Last name"
+            fill="outline"
+            class="ion-margin-top">
+          </ion-input>
+          @if (addForm.controls.lastName.touched && addForm.controls.lastName.invalid) {
+            <ion-note color="danger" class="field-note">Last name is required</ion-note>
+          }
+
+          <div class="toggle-group ion-margin-top">
+            <ion-item lines="full">
+              <ion-toggle formControlName="isAdmin" justify="space-between">
+                <div class="toggle-text">
+                  <strong>Administrator</strong>
+                  <small>Can manage users and install analysis plugins</small>
+                </div>
+              </ion-toggle>
+            </ion-item>
+
+            <ion-item lines="none">
+              <ion-toggle formControlName="isActive" justify="space-between">
+                <div class="toggle-text">
+                  <strong>Active Account</strong>
+                  <small>Inactive users cannot log in</small>
+                </div>
+              </ion-toggle>
+            </ion-item>
+          </div>
+
+          <div class="default-pwd-box ion-margin-top">
+            <div class="pwd-box-header">
+              <div>
+                <strong>Initial Default Password</strong>
+                <p>User will be prompted to set a new password upon first login.</p>
+              </div>
+              @if (addDefaultPassword()) {
+                <ion-button
+                  type="button"
+                  fill="outline"
+                  size="small"
+                  color="medium"
+                  (click)="copyText(addDefaultPassword(), 'Default password')">
+                  <ion-icon name="copy-outline" slot="start"></ion-icon>
+                  Copy
+                </ion-button>
+              }
+            </div>
+            <code class="pwd-code">{{ addDefaultPassword() || 'username54321' }}</code>
+          </div>
+
+          <div class="modal-actions ion-margin-top">
+            <ion-button type="button" fill="clear" color="medium" (click)="closeAddModal()">
+              Cancel
+            </ion-button>
+            <ion-button
+              type="submit"
+              color="primary"
+              shape="round"
+              [disabled]="addForm.invalid || isSubmittingAdd()">
+              @if (isSubmittingAdd()) {
+                <ion-spinner name="dots"></ion-spinner>
+              } @else {
+                <ion-icon name="person-add-outline" slot="start"></ion-icon>
+                Create User
+              }
+            </ion-button>
+          </div>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- MODAL 2: EDIT USER & RESET PASSWORD                                    -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <ion-modal [isOpen]="isEditModalOpen()" (didDismiss)="closeEditModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Edit User</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeEditModal()">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        @if (selectedUser(); as u) {
+          <form [formGroup]="editForm" (ngSubmit)="onSubmitEdit()" class="modal-form">
+            <ion-input
+              type="email"
+              formControlName="username"
+              label="Email (Username)"
+              labelPlacement="stacked"
+              placeholder="researcher@ucr.ac.cr"
+              fill="outline">
+            </ion-input>
+            @if (editForm.controls.username.touched && editForm.controls.username.invalid) {
+              <ion-note color="danger" class="field-note">Please enter a valid email address</ion-note>
+            }
+
+            <ion-input
+              type="text"
+              formControlName="firstName"
+              label="First Name"
+              labelPlacement="stacked"
+              fill="outline"
+              class="ion-margin-top">
+            </ion-input>
+            @if (editForm.controls.firstName.touched && editForm.controls.firstName.invalid) {
+              <ion-note color="danger" class="field-note">First name is required</ion-note>
+            }
+
+            <ion-input
+              type="text"
+              formControlName="lastName"
+              label="Last Name"
+              labelPlacement="stacked"
+              fill="outline"
+              class="ion-margin-top">
+            </ion-input>
+            @if (editForm.controls.lastName.touched && editForm.controls.lastName.invalid) {
+              <ion-note color="danger" class="field-note">Last name is required</ion-note>
+            }
+
+            <div class="toggle-group ion-margin-top">
+              <ion-item lines="full">
+                <ion-toggle formControlName="isAdmin" justify="space-between">
+                  <div class="toggle-text">
+                    <strong>Administrator</strong>
+                    <small>
+                      @if (isSelfSelected()) {
+                        You cannot remove admin privileges from your own account
+                      } @else {
+                        Can manage users and install analysis plugins
+                      }
+                    </small>
+                  </div>
+                </ion-toggle>
+              </ion-item>
+
+              <ion-item lines="none">
+                <ion-toggle formControlName="isActive" justify="space-between">
+                  <div class="toggle-text">
+                    <strong>Active Account</strong>
+                    <small>
+                      @if (isSelfSelected()) {
+                        You cannot deactivate your own account
+                      } @else {
+                        Inactive users cannot sign in; existing data is unaffected
+                      }
+                    </small>
+                  </div>
+                </ion-toggle>
+              </ion-item>
+            </div>
+
+            <div class="modal-actions ion-margin-top">
+              <ion-button type="button" fill="clear" color="medium" (click)="closeEditModal()">
+                Cancel
+              </ion-button>
+              <ion-button
+                type="submit"
+                color="primary"
+                shape="round"
+                [disabled]="editForm.invalid || isSubmittingEdit()">
+                @if (isSubmittingEdit()) {
+                  <ion-spinner name="dots"></ion-spinner>
+                } @else {
+                  <ion-icon name="create-outline" slot="start"></ion-icon>
+                  Save Changes
+                }
+              </ion-button>
+            </div>
+          </form>
+
+          <!-- ── Password Reset Section ───────────────────────────────────── -->
+          <div class="reset-section ion-margin-top">
+            <div class="reset-header">
+              <div>
+                <h4>Password Management</h4>
+                <p>
+                  Resetting sets the password to <code>{{ editDefaultPassword() }}</code> and requires a password change on next login.
+                </p>
+              </div>
+              <ion-badge [color]="u.mustChangePassword ? 'warning' : 'success'">
+                {{ u.mustChangePassword ? 'Default Password' : 'Custom Password' }}
+              </ion-badge>
+            </div>
+
+            @if (resetPasswordResult(); as resetPwd) {
+              <div class="reset-success-box">
+                <div class="reset-success-info">
+                  <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
+                  <div>
+                    <strong>Password reset!</strong>
+                    <div>Temporary password: <code>{{ resetPwd }}</code></div>
+                  </div>
+                </div>
+                <ion-button
+                  type="button"
+                  fill="outline"
+                  size="small"
+                  color="success"
+                  (click)="copyText(resetPwd, 'Temporary password')">
+                  <ion-icon name="copy-outline" slot="start"></ion-icon>
+                  Copy
+                </ion-button>
+              </div>
+            }
+
+            @if (!confirmingReset()) {
+              <ion-button
+                type="button"
+                fill="outline"
+                color="warning"
+                shape="round"
+                size="small"
+                (click)="promptResetPassword()">
+                <ion-icon name="key-outline" slot="start"></ion-icon>
+                Reset Password to Default
+              </ion-button>
+            } @else {
+              <div class="confirm-reset-bar">
+                <span>Reset password to <b>{{ editDefaultPassword() }}</b>?</span>
+                <div class="confirm-btns">
+                  <ion-button
+                    type="button"
+                    fill="clear"
+                    size="small"
+                    color="medium"
+                    [disabled]="isResettingPassword()"
+                    (click)="cancelResetPassword()">
+                    Cancel
+                  </ion-button>
+                  <ion-button
+                    type="button"
+                    color="warning"
+                    shape="round"
+                    size="small"
+                    [disabled]="isResettingPassword()"
+                    (click)="confirmResetPassword()">
+                    @if (isResettingPassword()) {
+                      <ion-spinner name="dots"></ion-spinner>
+                    } @else {
+                      Confirm Reset
+                    }
+                  </ion-button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- MODAL 3: LOAD BATCH CSV                                                -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <ion-modal [isOpen]="isBatchModalOpen()" (didDismiss)="closeBatchModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Batch Import Users (CSV)</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeBatchModal()">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="batch-container">
+          <div class="batch-instructions">
+            <div>
+              <strong>CSV Format:</strong>
+              <code>email,firstName,lastName,isAdmin</code>
+              <p>
+                <code>isAdmin</code> is optional (defaults to <code>false</code>). Every imported user receives the default password <code>&lt;email-username&gt;54321</code> and must change it upon first login.
+              </p>
+            </div>
+            <ion-button
+              type="button"
+              fill="outline"
+              size="small"
+              color="secondary"
+              (click)="downloadCsvTemplate()">
+              <ion-icon name="download-outline" slot="start"></ion-icon>
+              Template
+            </ion-button>
+          </div>
+
+          <ion-card
+            class="csv-drop-card ion-no-margin"
+            [class.drag-over]="isCsvDragOver()"
+            (dragover)="onCsvDragOver($event)"
+            (dragleave)="onCsvDragLeave()"
+            (drop)="onCsvDrop($event)"
+            (click)="csvFileInput.click()">
+            <input
+              #csvFileInput
+              type="file"
+              accept=".csv,text/csv"
+              style="display: none"
+              (change)="onCsvFileChange($event)" />
+
+            <ion-card-content class="csv-drop-body">
+              @if (!selectedCsvFile()) {
+                <div class="ion-text-center">
+                  <ion-icon name="cloud-upload-outline" class="csv-drop-icon" color="primary"></ion-icon>
+                  <p class="csv-drop-title">Drop <b>.csv</b> file here or tap to browse</p>
+                </div>
+              } @else {
+                <ion-item lines="none" class="csv-file-item">
+                  <ion-icon name="document-text-outline" slot="start" color="primary"></ion-icon>
+                  <ion-label>
+                    <h3>{{ selectedCsvFile()!.name }}</h3>
+                    <p>{{ formatFileSize(selectedCsvFile()!.size) }}</p>
+                  </ion-label>
+                  <ion-button
+                    fill="clear"
+                    color="danger"
+                    slot="end"
+                    (click)="clearCsvFile($event)"
+                    aria-label="Remove CSV file">
+                    <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+                  </ion-button>
+                </ion-item>
+              }
+            </ion-card-content>
+          </ion-card>
+
+          <div class="modal-actions ion-margin-top">
+            <ion-button type="button" fill="clear" color="medium" (click)="closeBatchModal()">
+              Close
+            </ion-button>
+            <ion-button
+              type="button"
+              color="primary"
+              shape="round"
+              [disabled]="!selectedCsvFile() || isUploadingBatch()"
+              (click)="onUploadBatch()">
+              @if (isUploadingBatch()) {
+                <ion-spinner name="dots"></ion-spinner>
+              } @else {
+                <ion-icon name="cloud-upload-outline" slot="start"></ion-icon>
+                Upload &amp; Import
+              }
+            </ion-button>
+          </div>
+
+          @if (batchResult(); as result) {
+            <div class="batch-results ion-margin-top">
+              <div class="batch-summary-badges">
+                <ion-badge color="success">Created: {{ result.createdCount }}</ion-badge>
+                <ion-badge color="warning">Skipped: {{ result.skippedCount }}</ion-badge>
+                <ion-badge color="danger">Errors: {{ result.errorCount }}</ion-badge>
+              </div>
+
+              @if (result.results.length > 0) {
+                <ion-list lines="full" class="batch-results-list">
+                  @for (r of result.results; track r.row) {
+                    <ion-item class="batch-row-item">
+                      <ion-label class="ion-text-wrap">
+                        <h4>Row {{ r.row }}: {{ r.username || '(no email)' }}</h4>
+                        <p>{{ r.message }}</p>
+                      </ion-label>
+                      <ion-badge slot="end" [color]="getRowBadgeColor(r.status)">
+                        {{ r.status }}
+                      </ion-badge>
+                    </ion-item>
+                  }
+                </ion-list>
+              }
+            </div>
+          }
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

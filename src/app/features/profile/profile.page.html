@@ -1,0 +1,157 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    @if (!mustChange()) {
+      <ion-buttons slot="start">
+        <ion-menu-button></ion-menu-button>
+      </ion-buttons>
+    }
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="profile-container">
+
+    @if (mustChange()) {
+      <ion-card class="warning-banner">
+        <ion-card-content class="warning-content">
+          <ion-icon name="alert-circle-outline" color="warning"></ion-icon>
+          <div>
+            <strong>Password Change Required</strong>
+            <p>
+              You signed in using a temporary default password. Please choose a new password below to continue using HistoVis.
+            </p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- User Summary Card -->
+    <ion-card class="user-card">
+      <ion-card-content class="user-summary">
+        <img
+          class="profile-avatar"
+          alt="User avatar"
+          src="https://ionicframework.com/docs/img/demos/avatar.svg" />
+        <div class="user-meta">
+          <h2>{{ user()?.firstName }} {{ user()?.lastName }}</h2>
+          <p>{{ user()?.username }}</p>
+          <ion-badge [color]="user()?.isAdmin ? 'primary' : 'medium'">
+            {{ user()?.isAdmin ? 'Administrator' : 'Researcher' }}
+          </ion-badge>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Change Password Card -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Security</ion-card-subtitle>
+        <ion-card-title>Change Password</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+          <ion-input
+            type="password"
+            formControlName="currentPassword"
+            label="Current Password"
+            labelPlacement="stacked"
+            placeholder="Enter your current password"
+            autocomplete="current-password"
+            fill="outline">
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+          @if (form.controls.currentPassword.touched && form.controls.currentPassword.invalid) {
+            <ion-note color="danger" class="field-note">Current password is required</ion-note>
+          }
+
+          <ion-input
+            type="password"
+            formControlName="newPassword"
+            label="New Password"
+            labelPlacement="stacked"
+            placeholder="Minimum 6 characters"
+            autocomplete="new-password"
+            fill="outline"
+            class="ion-margin-top">
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+          @if (form.controls.newPassword.touched && form.controls.newPassword.hasError('minlength')) {
+            <ion-note color="danger" class="field-note">New password must be at least 6 characters</ion-note>
+          }
+
+          <div class="password-tools">
+            <ion-button
+              type="button"
+              fill="outline"
+              size="small"
+              color="secondary"
+              (click)="generateRandomPassword()">
+              <ion-icon name="dice-outline" slot="start"></ion-icon>
+              Generate Random
+            </ion-button>
+
+            <ion-button
+              type="button"
+              fill="outline"
+              size="small"
+              color="medium"
+              [disabled]="!form.controls.newPassword.value"
+              (click)="copyNewPassword()">
+              <ion-icon name="copy-outline" slot="start"></ion-icon>
+              Copy to Clipboard
+            </ion-button>
+          </div>
+
+          @if (generatedPreview()) {
+            <div class="generated-box">
+              <ion-text color="medium"><small>Generated password:</small></ion-text>
+              <code>{{ generatedPreview() }}</code>
+            </div>
+          }
+
+          <ion-input
+            type="password"
+            formControlName="confirmPassword"
+            label="Confirm New Password"
+            labelPlacement="stacked"
+            placeholder="Re-enter your new password"
+            autocomplete="new-password"
+            fill="outline"
+            class="ion-margin-top">
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+          @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
+            <ion-note color="danger" class="field-note">Passwords do not match</ion-note>
+          }
+
+          @if (errorMessage()) {
+            <ion-note color="danger" class="error-banner ion-margin-top">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              <span>{{ errorMessage() }}</span>
+            </ion-note>
+          }
+
+          <ion-button
+            expand="block"
+            type="submit"
+            shape="round"
+            color="primary"
+            class="ion-margin-top"
+            [disabled]="form.invalid || isSaving()">
+            @if (isSaving()) {
+              <ion-spinner name="dots"></ion-spinner>
+            } @else {
+              <ion-icon name="key-outline" slot="start"></ion-icon>
+              Update Password
+            }
+          </ion-button>
+
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+</ion-content>
