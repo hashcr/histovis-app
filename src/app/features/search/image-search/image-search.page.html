@@ -23,7 +23,7 @@
   <ion-grid>
     <ion-row>
       @for (img of filteredImages(); track img.id) {
-        <ion-col size="6" size-md="4" size-lg="3">
+        <ion-col size="12" size-md="6" size-lg="3">
           <app-image-card [image]="img"></app-image-card>
         </ion-col>
       }
