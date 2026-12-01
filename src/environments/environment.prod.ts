@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  authApiBaseUrl: 'https://users.46.62.219.177.sslip.io/api/auth',
-  imagesApiBaseUrl: 'https://images.46.62.219.177.sslip.io/api/images',
-  analysisApiBaseUrl: 'https://analysis.46.62.219.177.sslip.io/api/analysis'
+  authApiBaseUrl: 'https://api.histovis.em.ucr.ac.cr/users/api/auth',
+  imagesApiBaseUrl: 'https://api.histovis.em.ucr.ac.cr/images/api/images',
+  analysisApiBaseUrl: 'https://api.histovis.em.ucr.ac.cr/analysis/api/analysis'
 };
