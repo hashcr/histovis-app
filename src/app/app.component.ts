@@ -1,5 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { IonApp, IonSplitPane, IonMenu, IonContent, IonFooter, IonList, IonListHeader, IonMenuToggle, IonItem, IonIcon, IonLabel, IonRouterOutlet, IonRouterLink, IonAvatar, IonChip, MenuController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { cloudUploadSharp, cloudUploadOutline, eyeSharp, eyeOutline, settingsSharp, settingsOutline, logOutSharp, logOutOutline, searchSharp, searchOutline, homeSharp, homeOutline, closeCircleOutline, informationCircleOutline, informationCircleSharp, sendSharp, personCircleOutline, trashSharp, mailOutline, logoGithub, logoLinkedin, globeOutline, alertCircleOutline, checkmarkCircleOutline, close, sparkles, chevronBack, chevronDownOutline, refreshOutline } from 'ionicons/icons';
@@ -17,6 +19,8 @@ import { AuthService } from './core/auth/auth.service';
 export class AppComponent {
   private authService = inject(AuthService);
   private menuCtrl = inject(MenuController);
+  private router = inject(Router);
+  private meta = inject(Meta);
 
   public appPages = [
     { title: 'Home', url: '/home', icon: 'home' },
@@ -57,6 +61,17 @@ export class AppComponent {
       chevronDownOutline,
       'refresh-outline': refreshOutline
     });
+
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        const path = e.urlAfterRedirects.split('?')[0];
+        const isPublicIndexable = path === '/about' || path === '/login' || path === '/';
+        this.meta.updateTag({
+          name: 'robots',
+          content: isPublicIndexable ? 'index, follow' : 'noindex, nofollow',
+        });
+      });
   }
 
   loggedUser = computed<User | null>(() => this.authService.user());

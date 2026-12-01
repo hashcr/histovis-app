@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /$
+Allow: /about
+Allow: /login
+Allow: /assets/
+Allow: /*.js$
+Allow: /*.css$
+Disallow: /admin
+Disallow: /upload
+Disallow: /search
+Disallow: /analyze
+Disallow: /profile
+Disallow: /logout

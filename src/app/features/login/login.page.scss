@@ -67,3 +67,21 @@
     flex-shrink: 0;
   }
 }
+
+.login-public-links {
+  margin: 12px auto 24px;
+  font-size: 0.8rem;
+
+  .about-link {
+    color: var(--ion-color-medium, #7a8094);
+    text-decoration: underline dotted rgba(var(--ion-color-primary-rgb, 84, 98, 238), 0.45);
+    text-underline-offset: 3px;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--ion-color-primary, #5462ee);
+      text-decoration: underline solid var(--ion-color-primary, #5462ee);
+    }
+  }
+}

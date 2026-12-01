@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { Meta, Title } from '@angular/platform-browser';
 import {
   IonContent, IonInput, IonButton, IonSpinner, IonInputPasswordToggle,
   IonCard, IonCardHeader, IonCardTitle, IonCardContent,
@@ -26,7 +27,7 @@ import { Router } from '@angular/router';
     CommonModule, ReactiveFormsModule
   ]
 })
-export class LoginPage {
+export class LoginPage implements OnInit {
 
   constructor() {
     addIcons({ alertCircleOutline });
@@ -37,11 +38,27 @@ export class LoginPage {
   private loginFormValueService = inject(LoginFormValueService);
   private loginService = inject(LoginService);
   private router = inject(Router);
-  
+  private title = inject(Title);
+  private meta = inject(Meta);
+
   // Ui elements
   form = this.loginFormService.createForm();
   loading = signal(false);
   error = signal('');
+
+  ngOnInit(): void {
+    this.title.setTitle('Sign In — HistoVis');
+    this.meta.updateTag({
+      name: 'description',
+      content: 'Sign in to HistoVis — Histological and Immunohistochemical Image Visualization Platform.',
+    });
+    this.meta.updateTag({ name: 'robots', content: 'index, follow' });
+  }
+
+  goToAbout(event: Event): void {
+    event.preventDefault();
+    this.router.navigateByUrl('/about');
+  }
 
   async onSubmit() {
     const payload: LoginRequest = this.loginFormValueService.toModel(this.form);
