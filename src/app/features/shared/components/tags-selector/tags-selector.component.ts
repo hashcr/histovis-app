@@ -1,14 +1,14 @@
 import { Component, inject, input } from '@angular/core';
 import { ImageFormFormService } from '../../../upload/image-form/image-form.form.service';
 import { FormArray, FormControl } from '@angular/forms';
-import { IonInput, IonItem, IonLabel, IonChip, IonIcon } from '@ionic/angular/standalone';
+import { IonInput, IonItem, IonChip, IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-tags-selector',
   templateUrl: './tags-selector.component.html',
   styleUrls: ['./tags-selector.component.scss'],
   standalone: true,
-  imports: [IonInput, IonItem, IonLabel, IonChip, IonIcon]
+  imports: [IonInput, IonItem, IonChip, IonIcon]
 })
 export class TagsSelectorComponent {
   // Signals
