@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
-import { IonApp, IonSplitPane, IonMenu, IonContent, IonFooter, IonList, IonListHeader, IonMenuToggle, IonItem, IonIcon, IonLabel, IonRouterOutlet, IonRouterLink, IonAvatar, IonChip, MenuController } from '@ionic/angular/standalone';
+import { IonApp, IonSplitPane, IonMenu, IonContent, IonFooter, IonList, IonListHeader, IonMenuToggle, IonItem, IonIcon, IonLabel, IonRouterOutlet, IonRouterLink, IonAvatar, IonChip } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { cloudUploadSharp, cloudUploadOutline, eyeSharp, eyeOutline, settingsSharp, settingsOutline, logOutSharp, logOutOutline, searchSharp, searchOutline, homeSharp, homeOutline, closeCircleOutline, informationCircleOutline, informationCircleSharp, sendSharp, personCircleOutline, trashSharp, mailOutline, logoGithub, logoLinkedin, globeOutline, alertCircleOutline, checkmarkCircleOutline, close, sparkles, chevronBack, chevronDownOutline, refreshOutline } from 'ionicons/icons';
 
@@ -18,7 +18,6 @@ import { AuthService } from './core/auth/auth.service';
 })
 export class AppComponent {
   private authService = inject(AuthService);
-  private menuCtrl = inject(MenuController);
   private router = inject(Router);
   private meta = inject(Meta);
 
@@ -75,8 +74,4 @@ export class AppComponent {
   }
 
   loggedUser = computed<User | null>(() => this.authService.user());
-
-  closeMenuIfOpen(): void {
-    this.menuCtrl.close();
-  }
 }
